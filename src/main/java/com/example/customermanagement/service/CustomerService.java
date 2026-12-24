@@ -1,11 +1,16 @@
 package com.example.customermanagement.service;
 
 import com.example.customermanagement.entity.Customer;
+import com.example.customermanagement.exception.CustomerNotFoundException;
+import com.example.customermanagement.exception.DuplicateEmailException;
 import com.example.customermanagement.repository.CustomerRepository;
-import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class CustomerService {
 
     private final CustomerRepository customerRepository;
@@ -14,7 +19,11 @@ public class CustomerService {
         this.customerRepository = customerRepository;
     }
 
+    @Transactional
     public Customer createCustomer(String fullName, String email, String phone) {
+        if (customerRepository.existsByEmail(email)) {
+            throw new DuplicateEmailException(email);
+        }
         Customer customer = new Customer();
         customer.setFullName(fullName);
         customer.setEmail(email);
@@ -28,17 +37,22 @@ public class CustomerService {
 
     public Customer getCustomerById(Long id) {
         return customerRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Customer not found with id: " + id));
+                .orElseThrow(() -> new CustomerNotFoundException(id));
     }
 
+    @Transactional
     public Customer updateCustomer(Long id, String fullName, String email, String phone) {
         Customer existing = getCustomerById(id);
+        if (customerRepository.existsByEmailAndIdNot(email, id)) {
+            throw new DuplicateEmailException(email);
+        }
         existing.setFullName(fullName);
         existing.setEmail(email);
         existing.setPhone(phone);
         return customerRepository.save(existing);
     }
 
+    @Transactional
     public void deleteCustomer(Long id) {
         Customer existing = getCustomerById(id);
         customerRepository.delete(existing);
