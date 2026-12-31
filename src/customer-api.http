@@ -1,0 +1,19 @@
+
+### 1. Create Customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "firstName": "Hetvi",
+  "lastName": "Shah",
+  "email": "hetvi@example.com"
+}
+
+### 2. Get All Customers
+GET http://localhost:8080/api/customers
+
+### 3. Get Customer By ID
+GET http://localhost:8080/api/customers/1
+
+### 4. Delete Customer
+DELETE http://localhost:8080/api/customers/1
